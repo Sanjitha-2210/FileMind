@@ -7,31 +7,37 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: "#FBFBF9", // Warm white
+        background: "#F8F8F4", // Warm White
         surface: {
           50: "#FFFFFF",
-          100: "#F9FAF9",
-          200: "#F3F4F3",
-          300: "#E5E7EB",
-          400: "#D1D5DB",
+          100: "#FDFDFB",
+          200: "#F4F6F3",
+          300: "#E5E8E4", // Light Grey border
+          400: "#D3D7D2",
         },
         primary: {
-          50: "#EDF7F2",
-          100: "#D6ECE1",
-          200: "#AFD9C4",
-          500: "#2D6A4F",
-          600: "#1E4D38", // Deep forest green
-          700: "#163B2B",
-          800: "#102B1F",
-          900: "#0A1D15",
+          50: "#F2F7F4",
+          100: "#E8EEE8", // Sage Green secondary
+          200: "#C6D8CC",
+          300: "#98BAA3",
+          500: "#246349",
+          600: "#174B36", // Forest Green primary
+          700: "#123C2B",
+          800: "#0D2C20",
+          900: "#081C14",
         },
         accent: {
-          50: "#FAF6E8",
-          100: "#F4ECC9",
-          200: "#ECDDA2",
-          500: "#D4AF37", // Champagne gold
-          600: "#B89423",
-          700: "#8C6E15",
+          50: "#FAF6EE",
+          100: "#F3EBD8",
+          200: "#E6D7B4",
+          300: "#D8C18E",
+          500: "#C6A66B", // Champagne Gold
+          600: "#AE8E52",
+          700: "#8B6F3B",
+        },
+        text: {
+          main: "#303630", // Dark Charcoal
+          muted: "#777F78", // Soft Grey
         },
       },
       fontFamily: {

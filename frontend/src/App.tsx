@@ -5,10 +5,19 @@ import { checkBackendHealth } from "./services/healthService";
 import { Sidebar } from "./components/layout/Sidebar";
 import { Header } from "./components/layout/Header";
 import { Overview } from "./views/Overview";
-import { ComingSoon } from "./components/common/ComingSoon";
+import { FileExplorer } from "./views/FileExplorer";
+import { FileOrganization } from "./views/FileOrganization";
+import { StorageManagement } from "./views/StorageManagement";
+import { DuplicateFinder } from "./views/DuplicateFinder";
+import { SmartSearch } from "./views/SmartSearch";
+import { FileHealth } from "./views/FileHealth";
+import { AIAssistant } from "./views/AIAssistant";
+import { ActivityHistory } from "./views/ActivityHistory";
+import { SettingsView } from "./views/Settings";
 
 export const App: React.FC = () => {
   const [currentTab, setCurrentTab] = useState<NavigationTab>("overview");
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [isLoadingHealth, setIsLoadingHealth] = useState<boolean>(false);
 
@@ -28,109 +37,73 @@ export const App: React.FC = () => {
     fetchHealth();
   }, [fetchHealth]);
 
-  const getTabTitle = (tab: NavigationTab): string => {
+  const getTabTitle = (tab: NavigationTab): { title: string; subtitle?: string } => {
     switch (tab) {
       case "overview":
-        return "Dashboard Overview";
+        return { title: "Dashboard Overview", subtitle: "System status, metrics and quick actions" };
+      case "file-explorer":
+        return { title: "File Explorer", subtitle: "Inspect directory hierarchy and file attributes" };
       case "file-organization":
-        return "Intelligent File Organization";
+        return { title: "File Organization", subtitle: "Categorization targets and dry-run preview" };
       case "storage-management":
-        return "Storage Management";
+        return { title: "Storage Management", subtitle: "Drive allocation and high-density size analysis" };
       case "duplicate-finder":
-        return "Duplicate & Redundant Finder";
+        return { title: "Duplicate Finder", subtitle: "Progressive SHA-256 cluster detection" };
       case "smart-search":
-        return "Smart Search";
+        return { title: "Smart Search", subtitle: "Metadata filtering and keyword queries" };
       case "file-health":
-        return "File Health & Monitoring";
+        return { title: "File Health & Monitoring", subtitle: "Integrity audits and directory watching" };
       case "ai-assistant":
-        return "Local AI Assistant";
+        return { title: "FileMind Assistant", subtitle: "Local on-device assistance via Ollama" };
       case "activity-history":
-        return "Activity History";
+        return { title: "Activity History", subtitle: "Audit journal of operations" };
       case "settings":
-        return "Application Settings";
+        return { title: "Settings", subtitle: "Preferences, privacy guarantees, and local AI" };
     }
   };
 
   const renderContent = () => {
     switch (currentTab) {
       case "overview":
-        return <Overview health={health} />;
+        return <Overview health={health} onNavigate={setCurrentTab} />;
+      case "file-explorer":
+        return <FileExplorer />;
       case "file-organization":
-        return (
-          <ComingSoon
-            plannedModuleNumber={2}
-            moduleName="Intelligent File Organization"
-            description="Categorize documents, media, and archives with dry-run previews and custom categorization rules."
-          />
-        );
+        return <FileOrganization />;
       case "storage-management":
-        return (
-          <ComingSoon
-            plannedModuleNumber={3}
-            moduleName="Storage Management"
-            description="Interactive storage treemaps, large file analytics, and breakdown of disk usage across your drives."
-          />
-        );
+        return <StorageManagement />;
       case "duplicate-finder":
-        return (
-          <ComingSoon
-            plannedModuleNumber={4}
-            moduleName="Duplicate and Redundant File Detection"
-            description="Fast SHA-256 and perceptual media hash scanning to surface identical and near-identical files."
-          />
-        );
+        return <DuplicateFinder />;
       case "smart-search":
-        return (
-          <ComingSoon
-            plannedModuleNumber={5}
-            moduleName="Smart Search"
-            description="High-speed metadata search and local semantic vector embeddings for natural language querying."
-          />
-        );
+        return <SmartSearch />;
       case "file-health":
-        return (
-          <ComingSoon
-            plannedModuleNumber={6}
-            moduleName="File Health & Monitoring"
-            description="Zero-byte file cleanup, broken shortcut resolution, and directory change watching."
-          />
-        );
+        return <FileHealth />;
       case "ai-assistant":
-        return (
-          <ComingSoon
-            plannedModuleNumber={7}
-            moduleName="Local AI Assistant"
-            description="On-device local LLM execution via Ollama (Llama 3.2 1B) for offline queries and automated recommendations."
-          />
-        );
+        return <AIAssistant />;
       case "activity-history":
-        return (
-          <ComingSoon
-            plannedModuleNumber={8}
-            moduleName="Activity History"
-            description="Audit log of operations and reversible rollback journal for approved organization actions."
-          />
-        );
+        return <ActivityHistory />;
       case "settings":
-        return (
-          <ComingSoon
-            plannedModuleNumber={9}
-            moduleName="Application Settings"
-            description="Configure scanning boundaries, theme customization, Ollama local model preferences, and security tokens."
-          />
-        );
+        return <SettingsView health={health} />;
     }
   };
 
+  const { title, subtitle } = getTabTitle(currentTab);
+
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-background">
-      <Sidebar currentTab={currentTab} onSelectTab={setCurrentTab} />
-      <div className="flex-1 flex flex-col h-full overflow-hidden">
+      <Sidebar
+        currentTab={currentTab}
+        onSelectTab={setCurrentTab}
+        isCollapsed={isSidebarCollapsed}
+        onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
+      />
+      <div className="flex-1 flex flex-col h-full overflow-hidden min-w-0">
         <Header
           health={health}
           isLoading={isLoadingHealth}
           onRefreshHealth={fetchHealth}
-          title={getTabTitle(currentTab)}
+          title={title}
+          subtitle={subtitle}
         />
         <main className="flex-1 overflow-y-auto">{renderContent()}</main>
       </div>

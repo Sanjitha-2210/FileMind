@@ -3,6 +3,7 @@ import { NavigationTab } from "../../types/navigation";
 import {
   LayoutDashboard,
   FolderTree,
+  FolderSearch,
   HardDrive,
   Copy,
   Search,
@@ -11,22 +12,26 @@ import {
   History,
   Settings,
   ShieldCheck,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 interface SidebarProps {
   currentTab: NavigationTab;
   onSelectTab: (tab: NavigationTab) => void;
+  isCollapsed: boolean;
+  onToggleCollapse: () => void;
 }
 
 interface NavItem {
   id: NavigationTab;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
-  isReady?: boolean;
 }
 
 const navItems: NavItem[] = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard, isReady: true },
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "file-explorer", label: "File Explorer", icon: FolderSearch },
   { id: "file-organization", label: "File Organization", icon: FolderTree },
   { id: "storage-management", label: "Storage Management", icon: HardDrive },
   { id: "duplicate-finder", label: "Duplicate Finder", icon: Copy },
@@ -37,23 +42,43 @@ const navItems: NavItem[] = [
   { id: "settings", label: "Settings", icon: Settings },
 ];
 
-export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => {
+export const Sidebar: React.FC<SidebarProps> = ({
+  currentTab,
+  onSelectTab,
+  isCollapsed,
+  onToggleCollapse,
+}) => {
   return (
-    <aside className="w-64 bg-surface-50 border-r border-surface-300 flex flex-col justify-between select-none">
+    <aside
+      className={`${
+        isCollapsed ? "w-18" : "w-64"
+      } bg-surface-50 border-r border-surface-300 flex flex-col justify-between select-none transition-all duration-200 shrink-0 h-full`}
+    >
       <div>
         {/* Brand Header */}
-        <div className="p-5 border-b border-surface-200 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-primary-600 flex items-center justify-center text-white font-bold shadow-sm">
-            FM
+        <div className="p-4 border-b border-surface-200 flex items-center justify-between">
+          <div className="flex items-center gap-3 overflow-hidden">
+            <div className="w-9 h-9 rounded-xl bg-primary-600 flex items-center justify-center text-white font-bold text-sm shadow-sm shrink-0">
+              FM
+            </div>
+            {!isCollapsed && (
+              <div className="truncate">
+                <h1 className="text-sm font-bold text-text-main leading-tight tracking-tight">FileMind</h1>
+                <p className="text-[11px] text-text-muted font-normal">Local File Manager</p>
+              </div>
+            )}
           </div>
-          <div>
-            <h1 className="text-base font-semibold text-neutral-900 leading-tight">FileMind</h1>
-            <p className="text-xs text-neutral-500 font-normal">Local File Manager</p>
-          </div>
+          <button
+            onClick={onToggleCollapse}
+            title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="p-1 rounded-lg text-text-muted hover:text-text-main hover:bg-surface-200 transition-colors"
+          >
+            {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          </button>
         </div>
 
         {/* Navigation List */}
-        <nav className="p-3 space-y-1">
+        <nav className="p-2 space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentTab === item.id;
@@ -61,25 +86,23 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
               <button
                 key={item.id}
                 onClick={() => onSelectTab(item.id)}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                title={isCollapsed ? item.label : undefined}
+                className={`w-full flex items-center ${
+                  isCollapsed ? "justify-center px-2" : "justify-between px-3"
+                } py-2 rounded-lg text-xs font-medium transition-colors ${
                   isActive
-                    ? "bg-primary-50 text-primary-700 shadow-sm"
-                    : "text-neutral-600 hover:bg-surface-200 hover:text-neutral-900"
+                    ? "bg-primary-100 text-primary-700 shadow-xs font-semibold"
+                    : "text-text-main hover:bg-surface-200 hover:text-primary-700"
                 }`}
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 truncate">
                   <Icon
-                    className={`w-4 h-4 ${
-                      isActive ? "text-primary-600" : "text-neutral-500"
+                    className={`w-4 h-4 shrink-0 ${
+                      isActive ? "text-primary-600" : "text-text-muted"
                     }`}
                   />
-                  <span>{item.label}</span>
+                  {!isCollapsed && <span className="truncate">{item.label}</span>}
                 </div>
-                {!item.isReady && (
-                  <span className="text-[10px] uppercase font-semibold tracking-wider px-1.5 py-0.5 rounded bg-surface-200 text-neutral-500 border border-surface-300">
-                    Soon
-                  </span>
-                )}
               </button>
             );
           })}
@@ -87,14 +110,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
       </div>
 
       {/* Safety Badge / Footer */}
-      <div className="p-4 border-t border-surface-200 bg-surface-100">
-        <div className="flex items-center gap-2 text-xs text-neutral-600">
+      <div className="p-3 border-t border-surface-200 bg-surface-100/80">
+        <div className={`flex items-center ${isCollapsed ? "justify-center" : "gap-2"} text-xs text-text-main`}>
           <ShieldCheck className="w-4 h-4 text-primary-600 shrink-0" />
-          <span className="leading-tight font-medium">100% Local-First & Read-Only</span>
+          {!isCollapsed && <span className="font-semibold text-[11px]">100% Local-First</span>}
         </div>
-        <p className="text-[11px] text-neutral-500 mt-1">
-          No cloud uploads. User-selected folders only.
-        </p>
+        {!isCollapsed && (
+          <div className="flex items-center justify-between text-[10px] text-text-muted mt-1 pt-1 border-t border-surface-200/60">
+            <span>v0.1.0 (Module 02)</span>
+            <span className="font-mono text-primary-700 font-medium">Read-Only</span>
+          </div>
+        )}
       </div>
     </aside>
   );

@@ -1,5 +1,6 @@
 export type NavigationTab =
   | "overview"
+  | "file-explorer"
   | "file-organization"
   | "storage-management"
   | "duplicate-finder"

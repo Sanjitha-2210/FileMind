@@ -9,7 +9,25 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: #FBFBF9;
+  background-color: #F8F8F4;
+  color: #303630;
   font-family: 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom Scrollbar for Desktop application */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #D3D7D2;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A9B0A8;
 }
