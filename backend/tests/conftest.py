@@ -16,7 +16,6 @@ def auth_headers() -> dict[str, str]:
 
 
 @pytest.fixture
-def client() -> Generator[TestClient]:
+def client() -> TestClient:
     """Provides a TestClient instance."""
-    with TestClient(app) as test_client:
-        yield test_client
+    return TestClient(app)

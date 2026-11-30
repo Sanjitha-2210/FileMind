@@ -5,6 +5,8 @@ import { checkBackendHealth } from "./services/healthService";
 import { Sidebar } from "./components/layout/Sidebar";
 import { Header } from "./components/layout/Header";
 import { Overview } from "./views/Overview";
+import { ProjectIntelligence } from "./views/ProjectIntelligence";
+import { InstalledApplications } from "./views/InstalledApplications";
 import { FileExplorer } from "./views/FileExplorer";
 import { FileOrganization } from "./views/FileOrganization";
 import { StorageManagement } from "./views/StorageManagement";
@@ -14,6 +16,8 @@ import { FileHealth } from "./views/FileHealth";
 import { AIAssistant } from "./views/AIAssistant";
 import { ActivityHistory } from "./views/ActivityHistory";
 import { SettingsView } from "./views/Settings";
+
+import { ErrorBoundary } from "./components/common/ErrorBoundary";
 
 export const App: React.FC = () => {
   const [currentTab, setCurrentTab] = useState<NavigationTab>("overview");
@@ -41,6 +45,10 @@ export const App: React.FC = () => {
     switch (tab) {
       case "overview":
         return { title: "Dashboard Overview", subtitle: "System status, metrics and quick actions" };
+      case "project-intelligence":
+        return { title: "Project Intelligence", subtitle: "Whole-system project discovery, structure inspection, and safe consolidation" };
+      case "installed-apps":
+        return { title: "Installed Applications", subtitle: "Multi-source software discovery, health checks, updates and safe management" };
       case "file-explorer":
         return { title: "File Explorer", subtitle: "Inspect directory hierarchy and file attributes" };
       case "file-organization":
@@ -66,8 +74,12 @@ export const App: React.FC = () => {
     switch (currentTab) {
       case "overview":
         return <Overview health={health} onNavigate={setCurrentTab} />;
+      case "project-intelligence":
+        return <ProjectIntelligence />;
+      case "installed-apps":
+        return <InstalledApplications />;
       case "file-explorer":
-        return <FileExplorer />;
+        return <FileExplorer health={health} onRefreshHealth={fetchHealth} />;
       case "file-organization":
         return <FileOrganization />;
       case "storage-management":
@@ -105,7 +117,11 @@ export const App: React.FC = () => {
           title={title}
           subtitle={subtitle}
         />
-        <main className="flex-1 overflow-y-auto">{renderContent()}</main>
+        <main className="flex-1 overflow-y-auto">
+          <ErrorBoundary fallbackTitle="Could not load view">
+            {renderContent()}
+          </ErrorBoundary>
+        </main>
       </div>
     </div>
   );

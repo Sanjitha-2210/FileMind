@@ -26,7 +26,9 @@ target-version = "py314"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM"]
 # B008: FastAPI Depends in argument defaults is standard pattern
-ignore = ["B008"]
+# E501: Line length handled by formatter
+# B905: zip strict
+ignore = ["B008", "E501", "B905"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"

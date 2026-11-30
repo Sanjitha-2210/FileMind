@@ -16,9 +16,9 @@ class HealthResponse(BaseModel):
 
 
 class SystemInfoResponse(BaseModel):
-    """System information payload (read-only)."""
+    """System information payload."""
 
     platform: str = Field(..., description="Operating system platform")
     machine: str = Field(..., description="Machine architecture")
-    read_only_mode: bool = Field(default=True, description="Enforced read-only safety mode")
+    read_only_mode: bool = Field(default=False, description="Active local management mode")
     cloud_connected: bool = Field(default=False, description="Cloud telemetry/AI connection status")

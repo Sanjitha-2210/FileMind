@@ -21,7 +21,7 @@ router = APIRouter()
     summary="Health check endpoint",
     dependencies=[Depends(verify_auth_token)],
 )
-async def check_health(db: Session = Depends(get_db)) -> HealthResponse:
+def check_health(db: Session = Depends(get_db)) -> HealthResponse:
     """Verifies that the backend and SQLite database connection are operating normally.
 
     Requires local session token in X-FileMind-Auth-Token header.

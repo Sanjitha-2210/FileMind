@@ -1,0 +1,20 @@
+{
+  "name": "filemind",
+  "private": true,
+  "version": "0.1.0",
+  "description": "FileMind - Your Intelligent Local File System Manager",
+  "scripts": {
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "dev": "powershell -ExecutionPolicy Bypass -File dev.ps1",
+    "frontend:dev": "npm run dev --prefix frontend",
+    "frontend:build": "npm run build --prefix frontend",
+    "backend:dev": "cd backend && .venv\\Scripts\\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload",
+    "backend:test": "cd backend && .venv\\Scripts\\pytest.exe -v",
+    "backend:lint": "cd backend && .venv\\Scripts\\ruff.exe check app tests"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.6"
+  }
+}

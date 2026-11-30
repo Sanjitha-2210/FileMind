@@ -16,14 +16,14 @@ router = APIRouter()
     summary="Local system info",
     dependencies=[Depends(verify_auth_token)],
 )
-async def get_system_info() -> SystemInfoResponse:
+def get_system_info() -> SystemInfoResponse:
     """Returns local operating system metadata and safety flags.
 
-    Enforces local-first and read-only status indicators.
+    Enforces local-first and active-guarded status indicators.
     """
     return SystemInfoResponse(
         platform=platform.system(),
         machine=platform.machine(),
-        read_only_mode=True,
+        read_only_mode=False,
         cloud_connected=False,
     )

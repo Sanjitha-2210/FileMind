@@ -9,6 +9,8 @@ import {
   Search,
   Activity,
   Bot,
+  Boxes,
+  AppWindow,
   History,
   Settings,
   ShieldCheck,
@@ -31,6 +33,8 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "project-intelligence", label: "Project Intelligence", icon: Boxes },
+  { id: "installed-apps", label: "Installed Apps", icon: AppWindow },
   { id: "file-explorer", label: "File Explorer", icon: FolderSearch },
   { id: "file-organization", label: "File Organization", icon: FolderTree },
   { id: "storage-management", label: "Storage Management", icon: HardDrive },

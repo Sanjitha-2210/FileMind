@@ -42,24 +42,29 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Backend Connectivity Status */}
         <div className="flex items-center gap-2 bg-surface-100 border border-surface-300 px-3 py-1.5 rounded-full text-xs">
-          {health?.status === "ok" ? (
+          {isLoading ? (
+            <>
+              <RefreshCw className="w-3.5 h-3.5 text-primary-600 animate-spin" />
+              <span className="text-text-main font-medium text-[11px]">Connecting...</span>
+            </>
+          ) : health?.status === "ok" ? (
             <>
               <CheckCircle2 className="w-3.5 h-3.5 text-primary-600" />
               <span className="text-text-main font-medium text-[11px]">
-                Backend: Connected (Python {health.python_version})
+                Backend: Online (Python {health.python_version})
               </span>
             </>
           ) : (
             <>
               <AlertTriangle className="w-3.5 h-3.5 text-accent-600" />
-              <span className="text-text-main font-medium text-[11px]">Backend: Standby</span>
+              <span className="text-text-main font-medium text-[11px]">Backend: Offline</span>
             </>
           )}
 
           <button
             onClick={onRefreshHealth}
             disabled={isLoading}
-            title="Refresh backend status"
+            title={health?.status === "ok" ? "Check connection" : "Reconnect to backend"}
             className="ml-1 p-0.5 text-text-muted hover:text-text-main transition-colors disabled:opacity-50 cursor-pointer"
           >
             <RefreshCw className={`w-3 h-3 ${isLoading ? "animate-spin" : ""}`} />

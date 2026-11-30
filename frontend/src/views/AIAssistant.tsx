@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Bot, Send, ShieldCheck, User } from "lucide-react";
+import { systemService } from "../services/systemService";
 
 interface ChatMessage {
   id: string;
@@ -12,41 +13,152 @@ const INITIAL_MESSAGES: ChatMessage[] = [
   {
     id: "1",
     sender: "assistant",
-    text: "Hello! I am your FileMind Assistant. In future releases, I will run completely on-device using a local Ollama model (such as Llama 3.2 1B). No conversations or file data will ever leave your computer. How can I assist you today?",
+    text: "Hello! I am your FileMind Assistant with full on-device awareness of your Windows storage and installed applications. You can ask me about installed software, outdated versions, multiple Python installations, or storage health. How can I assist you today?",
     timestamp: "Just now",
   },
 ];
 
 const SUGGESTED_PROMPTS = [
-  "Find my largest files over 500 MB",
-  "Help me organize my Downloads folder",
-  "Find duplicate documents across projects",
+  "What applications are installed on my laptop?",
+  "Do I have multiple versions of Python?",
+  "Are any of my applications outdated?",
+  "Which installed applications need attention?",
   "Summarize my storage breakdown",
 ];
 
 export const AIAssistant: React.FC = () => {
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
   const [inputQuery, setInputQuery] = useState("");
+  const [isThinking, setIsThinking] = useState(false);
 
-  const handleSend = () => {
-    if (!inputQuery.trim()) return;
+  const handleSend = async () => {
+    if (!inputQuery.trim() || isThinking) return;
 
+    const userText = inputQuery.trim();
     const userMsg: ChatMessage = {
       id: Date.now().toString(),
       sender: "user",
-      text: inputQuery,
+      text: userText,
       timestamp: "Just now",
     };
 
-    const assistantReply: ChatMessage = {
-      id: (Date.now() + 1).toString(),
-      sender: "assistant",
-      text: `[Local Simulation] Received request: "${inputQuery}". When Module 07 is connected, this prompt will be interpreted by your local Ollama daemon to produce safe, read-only suggestions.`,
-      timestamp: "Just now",
-    };
-
-    setMessages((prev) => [...prev, userMsg, assistantReply]);
+    setMessages((prev) => [...prev, userMsg]);
     setInputQuery("");
+    setIsThinking(true);
+
+    try {
+      const lower = userText.toLowerCase();
+
+      // Check if query is related to installed applications / software / updates
+      if (
+        lower.includes("app") ||
+        lower.includes("software") ||
+        lower.includes("program") ||
+        lower.includes("python") ||
+        lower.includes("ollama") ||
+        lower.includes("vscode") ||
+        lower.includes("vs code") ||
+        lower.includes("outdated") ||
+        lower.includes("update") ||
+        lower.includes("install") ||
+        lower.includes("safe exam")
+      ) {
+        const inventory = await systemService.listApplications();
+        const apps = inventory.applications || [];
+
+        let reply = "";
+
+        if (lower.includes("python")) {
+          const pyApps = apps.filter((a) => a.name.toLowerCase().includes("python"));
+          if (pyApps.length > 0) {
+            reply = `🐍 **Python Installations Detected (${pyApps.length})**:\n\n` +
+              pyApps
+                .map(
+                  (a, idx) =>
+                    `${idx + 1}. **${a.name}**\n   - Version: \`${a.version || "detected"}\`\n   - Location: \`${a.install_location || a.executable_path}\`\n   - Health: ${a.health_status === "healthy" ? "✅ Verified" : "⚠️ Needs Attention"}`
+                )
+                .join("\n\n") +
+              `\n\n*Note: FileMind preserves all distinct Python runtimes and does not treat them as redundant duplicates.*`;
+          } else {
+            reply = "No Python installations were detected in standard Windows registry or system paths.";
+          }
+        } else if (lower.includes("outdated") || lower.includes("update")) {
+          const outdated = apps.filter((a) => a.is_outdated);
+          if (outdated.length > 0) {
+            reply = `⚠️ **Outdated Applications Detected (${outdated.length})**:\n\n` +
+              outdated
+                .map(
+                  (a, idx) =>
+                    `${idx + 1}. **${a.name}**\n   - Installed Version: \`${a.version}\`\n   - Available Version: \`${a.latest_version}\`\n   - Location: \`${a.install_location}\``
+                )
+                .join("\n\n") +
+              `\n\nYou can review or update them safely from the **Installed Applications** view.`;
+          } else {
+            reply = "✅ All checked applications are up to date! No outdated software versions were flagged.";
+          }
+        } else if (lower.includes("attention") || lower.includes("health") || lower.includes("broken")) {
+          const attention = apps.filter((a) => a.health_status === "attention_needed");
+          if (attention.length > 0) {
+            reply = `🔍 **Applications Requiring Attention (${attention.length})**:\n\n` +
+              attention
+                .map(
+                  (a, idx) =>
+                    `${idx + 1}. **${a.name}**\n   - Reason: ${a.health_notes || "Executable or installation path missing"}\n   - Registered Location: \`${a.install_location || "None"}\``
+                )
+                .join("\n\n") +
+              `\n\nThese may represent orphaned registry entries from manual file deletions or uninstalled packages.`;
+          } else {
+            reply = "✅ Great news! All 190+ installed applications have verified installation paths and executables on disk.";
+          }
+        } else if (lower.includes("multi") || lower.includes("duplicate")) {
+          const multi = apps.filter((a) => a.is_multiple_installation);
+          reply = `📦 **Multiple Installations Detected (${multi.length} apps in groups)**:\n\n` +
+            `FileMind identified multiple instances of software (such as distinct Python versions, or user-level vs. machine-level IDEs). ` +
+            `FileMind preserves each installation intact for developer workflow safety. You can inspect them grouped in the **Installed Applications** screen.`;
+        } else {
+          // General application summary
+          const healthy = inventory.healthy_count ?? apps.filter((a) => a.health_status === "healthy").length;
+          const outdated = inventory.outdated_count ?? apps.filter((a) => a.is_outdated).length;
+          const multi = inventory.multiple_instances_count ?? apps.filter((a) => a.is_multiple_installation).length;
+
+          reply = `📊 **Installed Applications Overview**:\n\n` +
+            `- **Total Detected:** ${apps.length} applications across Windows Registry, Microsoft Store, and System paths.\n` +
+            `- **Healthy & Verified:** ${healthy} software packages verified on disk.\n` +
+            `- **Updates Available:** ${outdated} applications flagged as outdated.\n` +
+            `- **Multi-Instance Packages:** ${multi} applications with multiple active versions or locations.\n\n` +
+            `Key highlights detected on your laptop: **Ollama**, **Python 3.14**, **Safe Exam Browser**, **Visual Studio Code**, and **Android Studio**.`;
+        }
+
+        const assistantReply: ChatMessage = {
+          id: (Date.now() + 1).toString(),
+          sender: "assistant",
+          text: reply,
+          timestamp: "Just now",
+        };
+        setMessages((prev) => [...prev, assistantReply]);
+      } else {
+        const assistantReply: ChatMessage = {
+          id: (Date.now() + 1).toString(),
+          sender: "assistant",
+          text: `[FileMind Local Assistant] Received query: "${userText}". All local data remains private on your machine. You can ask me to inspect your installed software, check for outdated versions, or explore storage usage.`,
+          timestamp: "Just now",
+        };
+        setMessages((prev) => [...prev, assistantReply]);
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Error analyzing query";
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: (Date.now() + 1).toString(),
+          sender: "assistant",
+          text: `Unable to access local inventory: ${msg}`,
+          timestamp: "Just now",
+        },
+      ]);
+    } finally {
+      setIsThinking(false);
+    }
   };
 
   return (

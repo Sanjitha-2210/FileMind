@@ -40,6 +40,6 @@ def test_system_info_authenticated(client: TestClient, auth_headers: dict[str, s
     response = client.get("/api/v1/system/info", headers=auth_headers)
     assert response.status_code == status.HTTP_200_OK
     data = response.json()
-    assert data["read_only_mode"] is True
+    assert data["read_only_mode"] is False
     assert data["cloud_connected"] is False
     assert "platform" in data

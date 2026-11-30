@@ -9,12 +9,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.logging import setup_logging
+from app.db.init_db import init_db
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     """Application lifespan manager for startup and shutdown routines."""
     setup_logging()
+    init_db()
     yield
 
 
@@ -41,6 +43,6 @@ app.include_router(api_router, prefix="/api/v1")
 
 
 @app.get("/", include_in_schema=False)
-async def root() -> dict[str, str]:
+def root() -> dict[str, str]:
     """Root ping response."""
     return {"message": "FileMind Backend Service is running locally."}

@@ -9,6 +9,7 @@ interface StatCardProps {
   badgeText?: string;
   badgeVariant?: "sample" | "active" | "neutral" | "gold";
   trend?: string;
+  onClick?: () => void;
 }
 
 export const StatCard: React.FC<StatCardProps> = ({
@@ -19,6 +20,7 @@ export const StatCard: React.FC<StatCardProps> = ({
   badgeText = "SAMPLE",
   badgeVariant = "sample",
   trend,
+  onClick,
 }) => {
   const getBadgeStyle = () => {
     switch (badgeVariant) {
@@ -35,7 +37,12 @@ export const StatCard: React.FC<StatCardProps> = ({
   };
 
   return (
-    <div className="bg-surface-50 border border-surface-300 rounded-xl p-5 shadow-sm hover:border-primary-300 transition-colors duration-200 flex flex-col justify-between">
+    <div
+      onClick={onClick}
+      className={`bg-surface-50 border border-surface-300 rounded-xl p-5 shadow-sm hover:border-primary-300 transition-colors duration-200 flex flex-col justify-between ${
+        onClick ? "cursor-pointer hover:shadow-md transition-all group" : ""
+      }`}
+    >
       <div className="flex items-center justify-between mb-3">
         <span className="text-xs font-semibold text-text-muted uppercase tracking-wider">
           {title}
